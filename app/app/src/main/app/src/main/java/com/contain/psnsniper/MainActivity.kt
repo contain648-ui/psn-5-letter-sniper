@@ -2,8 +2,8 @@ package com.contain.psnsniper
 
 import android.app.Activity
 import android.os.Bundle
-import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ClipData
 import android.content.Context
 import android.graphics.Color
 import android.view.Gravity
@@ -13,52 +13,64 @@ import kotlin.random.Random
 class MainActivity : Activity() {
 
     private val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-    private val generated = mutableSetOf<String>()
+    private val generated = linkedSetOf<String>()
     private lateinit var results: LinearLayout
-    private lateinit var count: TextView
+    private lateinit var counter: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(28, 35, 28, 28)
-            setBackgroundColor(Color.rgb(12, 15, 25))
+        try {
+            val root = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(24, 32, 24, 24)
+                setBackgroundColor(Color.rgb(15, 18, 30))
+            }
+
+            val title = TextView(this).apply {
+                text = "PSN 5-LETTER SNIPER"
+                textSize = 24f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+            }
+
+            counter = TextView(this).apply {
+                text = "Generated: 0"
+                textSize = 16f
+                gravity = Gravity.CENTER
+                setTextColor(Color.GREEN)
+            }
+
+            val generate = Button(this).apply {
+                text = "GENERATE 20 IDS"
+                setOnClickListener { generateIds() }
+            }
+
+            results = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+            }
+
+            val scroll = ScrollView(this).apply {
+                addView(results)
+            }
+
+            root.addView(title)
+            root.addView(counter)
+            root.addView(generate)
+            root.addView(scroll, LinearLayout.LayoutParams(
+                -1, 0, 1f
+            ))
+
+            setContentView(root)
+
+        } catch (e: Exception) {
+            Toast.makeText(
+                this,
+                "Startup error: ${e.message}",
+                Toast.LENGTH_LONG
+            ).show()
+            throw e
         }
-
-        val title = TextView(this).apply {
-            text = "PSN 5-LETTER SNIPER"
-            textSize = 25f
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-        }
-
-        count = TextView(this).apply {
-            text = "Generated: 0"
-            textSize = 16f
-            setTextColor(Color.GREEN)
-            gravity = Gravity.CENTER
-        }
-
-        val generate = Button(this).apply {
-            text = "GENERATE 5-CHARACTER IDS"
-            setOnClickListener { generateIds() }
-        }
-
-        results = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-
-        layout.addView(title)
-        layout.addView(count)
-        layout.addView(generate)
-
-        val scroll = ScrollView(this)
-        scroll.addView(results)
-        layout.addView(scroll)
-
-        setContentView(layout)
     }
 
     private fun generateIds() {
@@ -74,7 +86,7 @@ class MainActivity : Activity() {
             addResult(id)
         }
 
-        count.text = "Generated: ${generated.size}"
+        counter.text = "Generated: ${generated.size}"
     }
 
     private fun addResult(id: String) {
@@ -85,7 +97,7 @@ class MainActivity : Activity() {
 
         val name = TextView(this).apply {
             text = id
-            textSize = 19f
+            textSize = 20f
             setTextColor(Color.WHITE)
         }
 
@@ -99,9 +111,10 @@ class MainActivity : Activity() {
                 clipboard.setPrimaryClip(
                     ClipData.newPlainText("PSN ID", id)
                 )
+
                 Toast.makeText(
                     this@MainActivity,
-                    "$id copied!",
+                    "Copied $id",
                     Toast.LENGTH_SHORT
                 ).show()
             }
